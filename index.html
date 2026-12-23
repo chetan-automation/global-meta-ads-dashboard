@@ -24,6 +24,18 @@
       --slate: #64748b;
       --shadow: 0 6px 24px rgba(17, 24, 39, 0.05);
     }
+    :root {
+      --chart-primary: #4f46e5;
+      --chart-slate: #64748b;
+      --chart-green: #16a34a;
+      --chart-amber: #d97706;
+      --chart-red: #e11d48;
+      --chart-dark: #111827;
+      --chart-track: #e5e7eb;
+      --chart-grid: rgba(17, 24, 39, 0.08);
+      --chart-tick: #4b5563;
+      --donut-border: #ffffff;
+    }
     body.dark {
       --bg: #0b1020;
       --surface: #121a2f;
@@ -31,7 +43,23 @@
       --ink: #f9fafb;
       --muted: #9ca3af;
       --border: #243052;
-      --primary-soft: rgba(79, 70, 229, 0.2);
+      --primary-soft: rgba(79, 70, 229, 0.24);
+      --green: #4ade80;
+      --green-bg: rgba(74, 222, 128, 0.16);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.16);
+      --red: #fb7185;
+      --red-bg: rgba(251, 113, 133, 0.16);
+      --chart-primary: #818cf8;
+      --chart-slate: #94a3b8;
+      --chart-green: #4ade80;
+      --chart-amber: #fbbf24;
+      --chart-red: #fb7185;
+      --chart-dark: #cbd5e1;
+      --chart-track: #263354;
+      --chart-grid: rgba(255, 255, 255, 0.08);
+      --chart-tick: #cbd5e1;
+      --donut-border: #121a2f;
       --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -53,10 +81,10 @@
       .spotlight-controls { width: 100%; }
       .search-box { min-width: 100%; }
       .filter-select { flex: 1 1 140px; min-width: 0; }
-      .chart-canvas-wrap { height: 230px; }
-      .gauge-canvas-wrap { height: 210px; max-width: 230px; }
-      .chart-canvas-wrap-sm { height: 220px; }
-      .chart-canvas-wrap-roas { height: 320px; }
+      .chart-canvas-wrap { position: relative; width: 100%; height: 210px; max-width: 620px; margin: 0 auto; }
+      .gauge-canvas-wrap { position: relative; width: 100%; max-width: 210px; height: 195px; margin: 0 auto; }
+      .chart-canvas-wrap-sm { position: relative; width: 100%; height: 215px; }
+      .chart-canvas-wrap-roas { min-height: 82px; }
     }
     .container { max-width: 1280px; margin: 0 auto; width: 100%; min-width: 0; }
 
@@ -199,10 +227,10 @@
     .spot-charts { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 14px; margin-bottom: 12px; }
     @media (max-width: 900px) { .spot-charts { grid-template-columns: 1fr; } }
     .chart-box { border: 1px solid var(--border); border-radius: 14px; padding: 14px; background: var(--surface); position: relative; min-width: 0; overflow: hidden; }
-    .chart-canvas-wrap { position: relative; width: 100%; height: 280px; }
-    .gauge-canvas-wrap { position: relative; width: 100%; max-width: 290px; height: 250px; margin: 0 auto; }
-    .chart-canvas-wrap-sm { position: relative; width: 100%; height: 260px; }
-    .chart-canvas-wrap-roas { position: relative; width: 100%; height: 340px; }
+    .chart-canvas-wrap { position: relative; width: 100%; height: 210px; max-width: 620px; margin: 0 auto; }
+    .gauge-canvas-wrap { position: relative; width: 100%; max-width: 210px; height: 195px; margin: 0 auto; }
+    .chart-canvas-wrap-sm { position: relative; width: 100%; height: 215px; }
+    .chart-canvas-wrap-roas { position: relative; width: 100%; height: 340px; transition: height 0.2s ease; }
     .gauge-center {
       position: absolute; inset: 0; display: flex; flex-direction: column;
       align-items: center; justify-content: center; pointer-events: none; padding-top: 8px;
@@ -224,6 +252,7 @@
     .panel h3 { font-size: 15px; font-weight: 700; }
     .panel p { font-size: 12px; color: var(--muted); }
     .legend-inline { display: flex; gap: 14px; font-size: 12px; flex-wrap: wrap; align-items: center; }
+    .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
 
     /* Tabs & Table */
     .tabs { display: flex; gap: 18px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
@@ -237,6 +266,36 @@
     .pacing-bar { width: 110px; height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 4px; }
     .pacing-bar > div { height: 100%; background: var(--primary); }
     .hidden { display: none !important; }
+
+    .gov-strip {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 8px 14px; margin-bottom: 12px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      font-size: 11.5px; color: var(--muted);
+    }
+    .gov-strip strong { color: var(--ink); }
+    .gov-badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .gov-chip {
+      background: var(--surface-soft); border: 1px solid var(--border);
+      padding: 2px 8px; border-radius: 999px; font-weight: 600; color: var(--ink);
+    }
+    .flag-toggle {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px;
+      border-radius: 10px; border: 1px solid var(--border); background: var(--surface);
+      font-size: 12.5px; font-weight: 700; cursor: pointer; color: var(--ink);
+    }
+    .flag-toggle.active {
+      background: var(--red-bg); border-color: var(--red); color: var(--red);
+    }
+    .rf-chip {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px;
+      border-radius: 999px; font-size: 10.5px; font-weight: 700; margin-right: 4px; margin-top: 2px;
+    }
+    .rf-red { background: var(--red-bg); color: var(--red); }
+    .rf-amber { background: var(--amber-bg); color: var(--amber); }
+    .rf-green { background: var(--green-bg); color: var(--green); }
+    .sla-breach { color: var(--red); font-weight: 700; }
+    .sla-ok { color: var(--green); font-weight: 700; }
   </style>
 </head>
 <body>
@@ -255,6 +314,16 @@
         <button class="btn btn-primary" id="exportCsvBtn" type="button">Export CSV</button>
         <button class="btn" id="themeToggle" type="button" title="Toggle Dark/Light">☾</button>
       </div>
+    </div>
+
+    <!-- Data Governance & Freshness Strip -->
+    <div class="gov-strip">
+      <div class="gov-badges">
+        <span class="gov-chip">Source: Global_Meta_Ads_Backend_DB_v2.xlsx</span>
+        <span class="gov-chip">FX Basis: USD Normalized</span>
+        <span class="gov-chip">Sample / Portfolio Simulation</span>
+      </div>
+      <div>Last Synced: <strong>23 Dec 2026</strong> • Red-Flag SLA Rules Active</div>
     </div>
 
     <!-- Filter Bar -->
@@ -284,6 +353,7 @@
         <option value="Needs Review">Needs Review</option>
         <option value="Creative Rejected">Creative Rejected</option>
       </select>
+      <button class="flag-toggle" id="redFlagToggle" type="button">🚩 Red Flags Only</button>
       <button class="btn" id="resetBtn" type="button">↻ Reset</button>
     </div>
 
@@ -303,7 +373,10 @@
           <span class="pill-tag">AI Executive Report</span>
           <h3 style="display:inline; margin-left:6px;">Portfolio &amp; Chart Analysis</h3>
         </div>
-        <button class="btn" id="closeAiBtn" type="button">Close</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary" id="copyBriefBtn" type="button">Copy Standup Brief</button>
+          <button class="btn" id="closeAiBtn" type="button">Close</button>
+        </div>
       </div>
       <div class="ai-report-grid" id="aiReportGrid"></div>
     </div>
@@ -382,9 +455,9 @@
           <p>Click any bar to load that campaign in the Spotlight above</p>
         </div>
         <div class="legend-inline">
-          <span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#16a34a;"></i> ≥ 3.00x (Scaling)</span>
-          <span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#d97706;"></i> 1.50x – 2.99x (Monitor)</span>
-          <span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#e11d48;"></i> &lt; 1.50x (Action Needed)</span>
+          <span><i class="legend-dot" style="background:var(--chart-green);"></i> ≥ 3.00x (Scaling)</span>
+          <span><i class="legend-dot" style="background:var(--chart-amber);"></i> 1.50x – 2.99x (Monitor)</span>
+          <span><i class="legend-dot" style="background:var(--chart-red);"></i> &lt; 1.50x (Action Needed)</span>
         </div>
       </div>
       <div class="chart-canvas-wrap-roas"><canvas id="roasBarChart"></canvas></div>
@@ -403,7 +476,7 @@
             <tr>
               <th>ID</th><th>Country</th><th>Campaign Name</th><th>Objective</th>
               <th>Daily</th><th>Budget Pacing</th><th>Left</th><th>Orders</th>
-              <th>Revenue</th><th>CPA</th><th>ROAS</th><th>Status</th>
+              <th>Revenue</th><th>CPA</th><th>ROAS vs Target</th><th>Flag</th><th>Status</th>
             </tr>
           </thead>
           <tbody id="perfBody"></tbody>
@@ -415,7 +488,7 @@
           <thead>
             <tr>
               <th>Date</th><th>Country</th><th>Campaign ID</th><th>Issue Type</th>
-              <th>Description</th><th>Priority</th><th>Owner</th><th>Action Taken</th><th>Status</th>
+              <th>Description</th><th>Priority</th><th>Owner</th><th>Action Taken</th><th>Aging / SLA</th><th>Status</th>
             </tr>
           </thead>
           <tbody id="logBody"></tbody>
@@ -734,16 +807,116 @@
       idDatalist.appendChild(dl);
     });
 
+    function themePalette() {
+      const s = getComputedStyle(document.body);
+      const get = (k, fb) => (s.getPropertyValue(k).trim() || fb);
+      return {
+        primary: get("--chart-primary", "#4f46e5"),
+        slate: get("--chart-slate", "#64748b"),
+        green: get("--chart-green", "#16a34a"),
+        amber: get("--chart-amber", "#d97706"),
+        red: get("--chart-red", "#e11d48"),
+        dark: get("--chart-dark", "#111827"),
+        track: get("--chart-track", "#e5e7eb"),
+        grid: get("--chart-grid", "rgba(17,24,39,0.08)"),
+        tick: get("--chart-tick", "#4b5563"),
+        donutBorder: get("--donut-border", "#ffffff")
+      };
+    }
+
+    function chartBaseOptions(pal, extra = {}) {
+      return {
+        responsive: true,
+        maintainAspectRatio: false,
+        ...extra,
+        plugins: {
+          ...(extra.plugins || {}),
+          legend: {
+            ...(extra.plugins?.legend || {}),
+            labels: {
+              color: pal.tick,
+              boxWidth: 12,
+              padding: 12,
+              ...(extra.plugins?.legend?.labels || {})
+            }
+          }
+        },
+        scales: extra.scales ? Object.fromEntries(
+          Object.entries(extra.scales).map(([k, v]) => [k, {
+            ...v,
+            grid: { color: pal.grid, ...(v.grid || {}) },
+            ticks: { color: pal.tick, ...(v.ticks || {}) }
+          }])
+        ) : undefined
+      };
+    }
+
     function statusBadge(st) {
-      if (st.includes("Scaling") || st.includes("Good") || st === "Resolved") return `<span class="badge badge-good">${st}</span>`;
-      if (st.includes("Monitor") || st === "Monitoring" || st === "In Progress") return `<span class="badge badge-warn">${st}</span>`;
-      return `<span class="badge badge-bad">${st}</span>`;
+      if (st.includes("Scaling") || st.includes("Good") || st === "Resolved") return `<span class="badge badge-good" style="color:var(--green);">${st}</span>`;
+      if (st.includes("Monitor") || st === "Monitoring" || st === "In Progress") return `<span class="badge badge-warn" style="color:var(--amber);">${st}</span>`;
+      return `<span class="badge badge-bad" style="color:var(--red);">${st}</span>`;
     }
 
     function roasColor(r) {
-      if (r >= 3) return "#16a34a";
-      if (r >= 1.5) return "#d97706";
-      return "#e11d48";
+      const p = themePalette();
+      if (r >= 3) return p.green;
+      if (r >= 1.5) return p.amber;
+      return p.red;
+    }
+
+
+    let onlyRedFlags = false;
+    const REF_DATE = new Date("2026-12-23T00:00:00");
+
+    function targetRoasFor(obj) {
+      if (obj === "Sales") return 3.0;
+      if (obj === "Leads") return 1.5;
+      return null; // Awareness / Traffic not judged by ROAS alone
+    }
+
+    function computeOpsFlags(c) {
+      const budgetPct = c.total_budget ? (c.spent / c.total_budget) * 100 : 0;
+      const timePct = c.total_days ? (c.days_elapsed / c.total_days) * 100 : 0;
+      const pacingVar = budgetPct - timePct;
+      const roas = c.spent ? c.revenue / c.spent : 0;
+      const cpa = c.orders ? c.spent / c.orders : 0;
+      const target = targetRoasFor(c.objective);
+
+      const flags = [];
+      if (c.status === "Creative Rejected") {
+        flags.push({ code: "RF-CREATIVE", level: "red", text: "Creative Rejected" });
+      }
+      if (target !== null && roas < (c.objective === "Sales" ? 1.5 : 1.0)) {
+        flags.push({ code: "RF-ROAS", level: "red", text: `Low ROAS (${roas.toFixed(2)}x)` });
+      } else if (target !== null && roas < target) {
+        flags.push({ code: "WATCH-ROAS", level: "amber", text: `Below ${target.toFixed(1)}x target` });
+      }
+      if (c.objective === "Sales" && cpa > 55) {
+        flags.push({ code: "RF-CPA", level: "red", text: `High CPA ($${cpa.toFixed(0)})` });
+      }
+      if (Math.abs(pacingVar) > 15) {
+        flags.push({
+          code: "RF-PACING",
+          level: "red",
+          text: pacingVar > 0 ? `Over-pacing (+${pacingVar.toFixed(0)}%)` : `Under-pacing (${pacingVar.toFixed(0)}%)`
+        });
+      } else if (Math.abs(pacingVar) > 8) {
+        flags.push({
+          code: "WATCH-PACING",
+          level: "amber",
+          text: pacingVar > 0 ? `Ahead (+${pacingVar.toFixed(0)}%)` : `Behind (${pacingVar.toFixed(0)}%)`
+        });
+      }
+
+      const isRed = flags.some(f => f.level === "red");
+      const isAmber = !isRed && flags.some(f => f.level === "amber");
+      const pacingLabel = Math.abs(pacingVar) <= 8 ? "On Track" : (pacingVar > 0 ? "Ahead" : "Behind");
+      return { budgetPct, timePct, pacingVar, pacingLabel, roas, cpa, target, flags, isRed, isAmber };
+    }
+
+    function renderFlagChips(flags) {
+      if (!flags.length) return `<span class="rf-chip rf-green">OK</span>`;
+      return flags.map(f => `<span class="rf-chip rf-${f.level}">${f.code}</span>`).join("");
     }
 
     function getFilteredCampaigns() {
@@ -756,7 +929,8 @@
         (!q || c.id.toLowerCase().includes(q) || c.name.toLowerCase().includes(q) || c.notes.toLowerCase().includes(q)) &&
         (ct === "ALL" || c.country === ct) &&
         (obj === "ALL" || c.objective === obj) &&
-        (st === "ALL" || c.status === st)
+        (st === "ALL" || c.status === st) &&
+        (!onlyRedFlags || computeOpsFlags(c).isRed)
       );
     }
 
@@ -785,10 +959,10 @@
       document.getElementById("kpiGrid").innerHTML = `
         <div class="kpi-card"><div class="kpi-top">Total Budget <span>💼</span></div><div class="kpi-val">${fmtUSD(budget)}</div><div class="kpi-sub">${filtered.length} active campaigns</div></div>
         <div class="kpi-card"><div class="kpi-top">Total Spent <span>💳</span></div><div class="kpi-val">${fmtUSD(spent)}</div><div class="progress"><div style="width:${Math.min(100, pacing)}%"></div></div><div class="kpi-sub">${pacing.toFixed(1)}% paced</div></div>
-        <div class="kpi-card"><div class="kpi-top">Total Revenue <span>📈</span></div><div class="kpi-val">${fmtUSD(rev)}</div><div class="kpi-sub" style="color:#16a34a;">Net gain: ${fmtUSD(rev - spent)}</div></div>
+        <div class="kpi-card"><div class="kpi-top">Total Revenue <span>📈</span></div><div class="kpi-val">${fmtUSD(rev)}</div><div class="kpi-sub" style="color:var(--green);">Net gain: ${fmtUSD(rev - spent)}</div></div>
         <div class="kpi-card"><div class="kpi-top">Blended ROAS <span>⚡</span></div><div class="kpi-val" style="color:${roasColor(roas)}">${roas.toFixed(2)}x</div><div class="kpi-sub">Target benchmark: 3.00x</div></div>
         <div class="kpi-card"><div class="kpi-top">Orders / Leads <span>🛍️</span></div><div class="kpi-val">${fmtNum(orders)}</div><div class="kpi-sub">Verified conversions</div></div>
-        <div class="kpi-card"><div class="kpi-top">Average CPA <span>🎯</span></div><div class="kpi-val">$${cpa.toFixed(2)}</div><div class="kpi-sub">Cost per acquisition</div></div>
+        <div class="kpi-card"><div class="kpi-top">Average CPA <span>🎯</span></div><div class="kpi-val">$${cpa.toFixed(2)}</div><div class="kpi-sub">${filtered.filter(x => computeOpsFlags(x).isRed).length} red-flag campaign(s)</div></div>
       `;
 
       // Ensure spotlight is in filtered list
@@ -819,6 +993,7 @@
           <div style="font-size:12px; color:var(--muted); margin-top:4px;">
             <strong>Country:</strong> ${c.country} (${c.tier}) &nbsp; <strong>Objective:</strong> ${c.objective} &nbsp; <strong>Currency:</strong> ${c.currency} &nbsp; <strong>Days Remaining:</strong> ${leftDays} of ${c.total_days} days
           </div>
+          <div style="margin-top:6px;" id="spotlightFlags"></div>
         </div>
         <div style="text-align:right; font-size:12px;">
           <div style="font-size:10px; font-weight:700; color:var(--primary); text-transform:uppercase;">Operations Note</div>
@@ -830,7 +1005,7 @@
         <div class="mini-card"><div class="lbl">Spend / Budget</div><div class="num">${fmtUSD(c.spent)} <span style="font-size:13px;color:var(--muted);font-weight:500;">/ ${fmtUSD(c.total_budget)}</span></div><div class="hint" style="color:var(--primary);">${pacing.toFixed(1)}% Budget Paced</div></div>
         <div class="mini-card"><div class="lbl">Revenue &amp; ROAS</div><div class="num">${fmtUSD(c.revenue)}</div><div class="hint">ROAS: <strong style="color:${roasColor(roas)}">${roas.toFixed(2)}x</strong></div></div>
         <div class="mini-card"><div class="lbl">Orders / CPA</div><div class="num">${fmtNum(c.orders)} <span style="font-size:13px;color:var(--muted);font-weight:500;">orders</span></div><div class="hint">CPA: $${cpa.toFixed(2)}</div></div>
-        <div class="mini-card"><div class="lbl">Clicks &amp; CTR</div><div class="num">${fmtNum(c.clicks)} <span style="font-size:13px;color:var(--muted);font-weight:500;">clicks</span></div><div class="hint" style="color:#16a34a;">CTR: ${ctr.toFixed(2)}% (${fmtNum(c.impressions)} impr.)</div></div>
+        <div class="mini-card"><div class="lbl">Clicks &amp; CTR</div><div class="num">${fmtNum(c.clicks)} <span style="font-size:13px;color:var(--muted);font-weight:500;">clicks</span></div><div class="hint" style="color:var(--green);">CTR: ${ctr.toFixed(2)}% (${fmtNum(c.impressions)} impr.)</div></div>
       `;
 
       if (spotBarChart) spotBarChart.destroy();
@@ -838,9 +1013,9 @@
         type: "bar",
         data: {
           labels: ["Total Budget", "Amount Spent", "Revenue Generated"],
-          datasets: [{ data: [c.total_budget, c.spent, c.revenue], backgroundColor: ["#4f46e5", "#64748b", "#16a34a"], borderRadius: 8 }]
+          datasets: [{ data: [c.total_budget, c.spent, c.revenue], backgroundColor: [themePalette().primary, themePalette().slate, themePalette().green], borderRadius: 8, maxBarThickness: 44 }]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        options: chartBaseOptions(themePalette(), { plugins: { legend: { display: false } } })
       });
 
       document.getElementById("gaugePct").textContent = `${Math.round(pacing)}%`;
@@ -849,11 +1024,18 @@
         type: "doughnut",
         data: {
           labels: ["Spent", "Remaining"],
-          datasets: [{ data: [c.spent, Math.max(0, c.total_budget - c.spent)], backgroundColor: ["#4f46e5", "#e5e7eb"], borderWidth: 0 }]
+          datasets: [{ data: [c.spent, Math.max(0, c.total_budget - c.spent)], backgroundColor: [themePalette().primary, themePalette().track], borderWidth: 2, borderColor: themePalette().donutBorder }]
         },
-        options: { responsive: true, maintainAspectRatio: false, cutout: "76%", plugins: { legend: { display: false } } }
+        options: chartBaseOptions(themePalette(), { cutout: "76%", plugins: { legend: { display: false } } })
       });
 
+      const ops = computeOpsFlags(c);
+      const flagsEl = document.getElementById("spotlightFlags");
+      if (flagsEl) {
+        flagsEl.innerHTML = renderFlagChips(ops.flags) +
+          ` <span style="font-size:11.5px; color:var(--muted); margin-left:6px;">Time: <strong>${ops.timePct.toFixed(0)}%</strong> vs Spend: <strong>${ops.budgetPct.toFixed(0)}%</strong> (${ops.pacingLabel})</span>` +
+          (ops.target ? ` <span style="font-size:11.5px; color:var(--muted); margin-left:6px;">• Target ROAS: <strong>${ops.target.toFixed(1)}x</strong> (${(ops.roas - ops.target) >= 0 ? "+" : ""}${(ops.roas - ops.target).toFixed(2)}x)</span>` : "");
+      }
       const log = ISSUES.find(i => i.campaign_id === c.id);
       document.getElementById("spotlightLog").innerHTML = log
         ? `⚠ <strong>Linked Log (${log.date}): ${log.type}</strong> <span class="badge badge-warn">${log.priority}</span> ${statusBadge(log.status)} — ${log.description} — <strong>Action:</strong> ${log.action} (Owner: ${log.owner})`
@@ -866,17 +1048,18 @@
       const rev = countries.map(ct => filtered.filter(c => c.country === ct).reduce((a, b) => a + b.revenue, 0));
       const bud = countries.map(ct => filtered.filter(c => c.country === ct).reduce((a, b) => a + b.total_budget, 0));
 
+      const pal = themePalette();
       if (countryBarChart) countryBarChart.destroy();
       countryBarChart = new Chart(document.getElementById("countryBarChart"), {
         type: "bar",
         data: {
           labels: countries,
           datasets: [
-            { label: "Spend (USD)", data: spend, backgroundColor: "#64748b", borderRadius: 6 },
-            { label: "Revenue (USD)", data: rev, backgroundColor: "#16a34a", borderRadius: 6 }
+            { label: "Spend (USD)", data: spend, backgroundColor: pal.slate, borderRadius: 6, maxBarThickness: 44 },
+            { label: "Revenue (USD)", data: rev, backgroundColor: pal.green, borderRadius: 6, maxBarThickness: 44 }
           ]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "top" } } }
+        options: chartBaseOptions(pal, { plugins: { legend: { position: "top" } }, scales: { x: {}, y: { beginAtZero: true } } })
       });
 
       if (budgetDonutChart) budgetDonutChart.destroy();
@@ -884,14 +1067,25 @@
         type: "doughnut",
         data: {
           labels: countries,
-          datasets: [{ data: bud, backgroundColor: ["#4f46e5", "#16a34a", "#d97706", "#111827", "#e11d48"] }]
+          datasets: [{
+            data: bud,
+            backgroundColor: [pal.primary, pal.green, pal.amber, pal.dark, pal.red],
+            borderWidth: 2,
+            borderColor: pal.donutBorder
+          }]
         },
-        options: { responsive: true, maintainAspectRatio: false, cutout: "64%", plugins: { legend: { position: "bottom" } } }
+        options: chartBaseOptions(pal, { cutout: "64%", plugins: { legend: { position: "bottom" } } })
       });
     }
 
     function renderRoasChart(filtered) {
       const sorted = [...filtered].sort((a, b) => (b.revenue / b.spent) - (a.revenue / a.spent));
+      const wrap = document.querySelector(".chart-canvas-wrap-roas");
+      if (wrap) {
+        const count = sorted.length;
+        const computedH = count === 1 ? 74 : Math.min(340, Math.max(120, count * 28 + 32));
+        wrap.style.height = computedH + "px";
+      }
       if (roasBarChart) roasBarChart.destroy();
       roasBarChart = new Chart(document.getElementById("roasBarChart"), {
         type: "bar",
@@ -901,13 +1095,17 @@
             label: "ROAS (x)",
             data: sorted.map(c => +(c.revenue / c.spent).toFixed(2)),
             backgroundColor: sorted.map(c => roasColor(c.revenue / c.spent)),
-            borderRadius: 6
+            borderRadius: 6,
+            barThickness: sorted.length === 1 ? 26 : undefined,
+            maxBarThickness: 32
           }]
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
+        options: chartBaseOptions(themePalette(), {
           indexAxis: "y",
+          scales: {
+            x: { beginAtZero: true, suggestedMax: 5 },
+            y: {}
+          },
           plugins: { legend: { display: false } },
           onClick: (_, elements) => {
             if (elements.length) {
@@ -915,7 +1113,7 @@
               renderSpotlight(CAMPAIGNS.find(c => c.id === activeSpotlightId));
             }
           }
-        }
+        })
       });
     }
 
@@ -938,20 +1136,29 @@
             <td>${fmtNum(c.orders)}</td>
             <td><strong>${fmtUSD(c.revenue)}</strong></td>
             <td>$${cpa.toFixed(2)}</td>
-            <td><strong style="color:${roasColor(roas)}">${roas.toFixed(2)}x</strong></td>
+            <td><strong style="color:${roasColor(roas)}">${roas.toFixed(2)}x</strong><div style="font-size:10.5px;color:var(--muted);">${computeOpsFlags(c).target ? "Tgt " + computeOpsFlags(c).target.toFixed(1) + "x" : "Non-ROAS"}</div></td>
+            <td>${renderFlagChips(computeOpsFlags(c).flags)}</td>
             <td>${statusBadge(c.status)}</td>
           </tr>
         `;
       }).join("");
 
       document.getElementById("logCount").textContent = ISSUES.length;
-      document.getElementById("logBody").innerHTML = ISSUES.map(i => `
+      document.getElementById("logBody").innerHTML = ISSUES.map(i => {
+        const dt = new Date(i.date + "T00:00:00");
+        const ageDays = Math.max(0, Math.round((REF_DATE - dt) / 86400000));
+        const slaHtml = i.status === "Resolved"
+          ? `<span class="sla-ok">Closed</span>`
+          : (ageDays >= 3 && i.priority === "High"
+              ? `<span class="sla-breach">${ageDays}d (SLA Risk)</span>`
+              : `<span>${ageDays}d open</span>`);
+        return `
         <tr>
           <td>${i.date}</td><td>${i.country}</td><td><strong>${i.campaign_id}</strong></td>
           <td>${i.type}</td><td>${i.description}</td><td>${i.priority}</td>
-          <td>${i.owner}</td><td>${i.action}</td><td>${statusBadge(i.status)}</td>
-        </tr>
-      `).join("");
+          <td>${i.owner}</td><td>${i.action}</td><td>${slaHtml}</td><td>${statusBadge(i.status)}</td>
+        </tr>`;
+      }).join("");
     }
 
     // Spotlight ID typing with Not Found handling
@@ -971,6 +1178,8 @@
     });
 
     spotSelect.addEventListener("change", (e) => {
+      onlyRedFlags = false;
+      document.getElementById("redFlagToggle").classList.remove("active");
       document.getElementById("spotlightError").classList.remove("show");
       activeSpotlightId = e.target.value;
       renderSpotlight(CAMPAIGNS.find(c => c.id === activeSpotlightId));
@@ -996,6 +1205,33 @@
     });
     document.getElementById("closeAiBtn").addEventListener("click", () => document.getElementById("aiReportPanel").classList.remove("show"));
 
+
+    document.getElementById("redFlagToggle").addEventListener("click", (e) => {
+      onlyRedFlags = !onlyRedFlags;
+      e.currentTarget.classList.toggle("active", onlyRedFlags);
+      renderAll();
+    });
+    document.getElementById("copyBriefBtn").addEventListener("click", () => {
+      const filtered = getFilteredCampaigns();
+      if (!filtered.length) return;
+      const metrics = filtered.map(c => ({ ...c, roas: c.revenue / c.spent, net: c.revenue - c.spent, ops: computeOpsFlags(c) }));
+      const best = [...metrics].sort((a, b) => b.roas - a.roas)[0];
+      const worst = [...metrics].sort((a, b) => a.roas - b.roas)[0];
+      const flags = metrics.filter(m => m.ops.isRed).map(m => m.id).join(", ") || "None";
+      const brief = [
+        "Meta Ads Ops Daily Brief (USD Normalized)",
+        `Top Scaler: ${best.id} (${best.country}) at ${best.roas.toFixed(2)}x ROAS`,
+        `Biggest Risk: ${worst.id} (${worst.country}) at ${worst.roas.toFixed(2)}x (${worst.status})`,
+        `Active Red Flags: ${flags}`,
+        "Next 24h Action: Review open high-priority escalations & verify pacing variance."
+      ].join("\n");
+      navigator.clipboard?.writeText(brief);
+      const btn = document.getElementById("copyBriefBtn");
+      const old = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(() => btn.textContent = old, 1800);
+    });
+
     // Filters & Reset
     ["searchInput", "countryFilter", "objectiveFilter", "statusFilter"].forEach(id => {
       document.getElementById(id).addEventListener("input", renderAll);
@@ -1006,6 +1242,8 @@
       document.getElementById("countryFilter").value = "ALL";
       document.getElementById("objectiveFilter").value = "ALL";
       document.getElementById("statusFilter").value = "ALL";
+      onlyRedFlags = false;
+      document.getElementById("redFlagToggle").classList.remove("active");
       document.getElementById("spotlightError").classList.remove("show");
       activeSpotlightId = "US-001";
       renderAll();
@@ -1024,7 +1262,7 @@
     });
 
     // Dark Mode
-    document.getElementById("themeToggle").addEventListener("click", () => document.body.classList.toggle("dark"));
+    document.getElementById("themeToggle").addEventListener("click", () => { document.body.classList.toggle("dark"); renderAll(); });
 
     // Export CSV
     document.getElementById("exportCsvBtn").addEventListener("click", () => {
