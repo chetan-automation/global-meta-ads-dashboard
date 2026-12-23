@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global Meta Ads Operations Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f5fb;
+      --surface: #ffffff;
+      --surface-soft: #f8f9fd;
+      --ink: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #4f46e5;
+      --primary-soft: #eef2ff;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --red: #e11d48;
+      --red-bg: #ffe4e6;
+      --slate: #64748b;
+      --shadow: 0 6px 24px rgba(17, 24, 39, 0.05);
+    }
+    body.dark {
+      --bg: #0b1020;
+      --surface: #121a2f;
+      --surface-soft: #192440;
+      --ink: #f9fafb;
+      --muted: #9ca3af;
+      --border: #243052;
+      --primary-soft: rgba(79, 70, 229, 0.2);
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { overflow-x: hidden; max-width: 100%; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      padding: 16px 16px 60px;
+    }
+    @media (max-width: 640px) {
+      body { padding: 10px 10px 48px; }
+      .topbar { padding: 12px 14px; }
+      .spotlight { padding: 14px; }
+      .panel { padding: 14px; }
+      .id-input { width: 100%; }
+      .id-select { width: 100%; min-width: 0; }
+      .spotlight-controls { width: 100%; }
+      .search-box { min-width: 100%; }
+      .filter-select { flex: 1 1 140px; min-width: 0; }
+      .chart-canvas-wrap { height: 230px; }
+      .gauge-canvas-wrap { height: 210px; max-width: 230px; }
+      .chart-canvas-wrap-sm { height: 220px; }
+      .chart-canvas-wrap-roas { height: 320px; }
+    }
+    .container { max-width: 1280px; margin: 0 auto; width: 100%; min-width: 0; }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 16px;
+    }
+    .brand-title { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; }
+    .live-pill {
+      background: var(--green-bg); color: #15803d; font-size: 11px; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px;
+    }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    button, select, input {
+      font-family: inherit; font-size: 13px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+    }
+    .btn { padding: 9px 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-ai { background: linear-gradient(135deg, #4f46e5, #0f766e); color: #fff; border: none; }
+    .btn:hover { opacity: 0.92; }
+
+    /* Filter Bar */
+    .filter-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .filter-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-right: 4px; }
+    .search-box { flex: 1; min-width: 220px; padding: 9px 12px; }
+    .filter-select { padding: 9px 12px; min-width: 145px; }
+
+    /* Alert / Error */
+    .not-found-card {
+      display: none;
+      background: var(--red-bg);
+      color: #9f1239;
+      border: 1px solid #fda4af;
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .not-found-card.show { display: flex; }
+
+    /* AI Report Drawer/Card */
+    .ai-report {
+      display: none;
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .ai-report.show { display: block; }
+    .ai-report-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .ai-report-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .ai-box { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+    .ai-box h4 { font-size: 11px; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
+    .ai-box p { font-size: 13px; }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 16px; box-shadow: var(--shadow);
+    }
+    .kpi-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 24px; font-weight: 800; margin-top: 8px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .progress { height: 5px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .progress > div { height: 100%; background: var(--primary); }
+
+    /* Spotlight */
+    .spotlight {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px; min-width: 0; overflow: hidden;
+    }
+    .spotlight-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 14px; }
+    .pill-tag { display: inline-block; background: var(--primary-soft); color: var(--primary); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-bottom: 6px; }
+    .spotlight-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .id-input { width: 155px; padding: 9px 12px; font-weight: 600; }
+    .id-select { min-width: 240px; padding: 9px 12px; }
+    .inline-error { color: var(--red); font-size: 12px; font-weight: 600; margin-top: 6px; display: none; }
+    .inline-error.show { display: block; }
+
+    .meta-strip {
+      background: var(--surface-soft); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      margin-bottom: 14px;
+    }
+    .badge { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
+    .badge-good { background: var(--green-bg); color: #15803d; }
+    .badge-warn { background: var(--amber-bg); color: #b45309; }
+    .badge-bad { background: var(--red-bg); color: #be123c; }
+
+    .mini-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 900px) { .mini-grid { grid-template-columns: repeat(2, 1fr); } }
+    .mini-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: var(--surface); }
+    .mini-card .lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .mini-card .num { font-size: 20px; font-weight: 800; margin-top: 4px; }
+    .mini-card .hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .spot-charts { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 14px; margin-bottom: 12px; }
+    @media (max-width: 900px) { .spot-charts { grid-template-columns: 1fr; } }
+    .chart-box { border: 1px solid var(--border); border-radius: 14px; padding: 14px; background: var(--surface); position: relative; min-width: 0; overflow: hidden; }
+    .chart-canvas-wrap { position: relative; width: 100%; height: 280px; }
+    .gauge-canvas-wrap { position: relative; width: 100%; max-width: 290px; height: 250px; margin: 0 auto; }
+    .chart-canvas-wrap-sm { position: relative; width: 100%; height: 260px; }
+    .chart-canvas-wrap-roas { position: relative; width: 100%; height: 340px; }
+    .gauge-center {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; pointer-events: none; padding-top: 8px;
+    }
+    .gauge-pct { font-size: 28px; font-weight: 800; }
+    .gauge-sub { font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: 0.6px; }
+
+    .linked-log {
+      background: #fffbeb; border: 1px solid #fde68a; color: #78350f;
+      border-radius: 12px; padding: 11px 14px; font-size: 13px;
+    }
+    body.dark .linked-log { background: rgba(217, 119, 6, 0.14); border-color: rgba(245, 158, 11, 0.35); color: #fde68a; }
+
+    /* Global Charts */
+    .two-col { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; margin-bottom: 16px; }
+    @media (max-width: 960px) { .two-col { grid-template-columns: 1fr; } }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px; min-width: 0; overflow: hidden; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .panel h3 { font-size: 15px; font-weight: 700; }
+    .panel p { font-size: 12px; color: var(--muted); }
+    .legend-inline { display: flex; gap: 14px; font-size: 12px; flex-wrap: wrap; align-items: center; }
+
+    /* Tabs & Table */
+    .tabs { display: flex; gap: 18px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+    .tab { padding: 10px 4px; font-weight: 700; font-size: 14px; color: var(--muted); cursor: pointer; border: none; background: none; border-bottom: 2px solid transparent; }
+    .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; font-size: 11px; text-transform: uppercase; color: var(--muted); padding: 10px 10px; border-bottom: 1px solid var(--border); }
+    td { padding: 12px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:hover td { background: var(--surface-soft); cursor: pointer; }
+    .pacing-bar { width: 110px; height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .pacing-bar > div { height: 100%; background: var(--primary); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-icon">M</div>
+        <div>
+          <div class="brand-title">Global Meta Ads Operations Dashboard <span class="live-pill">Live Demo</span></div>
+          <div class="brand-sub">Executive Paid Social Monitoring • Multi-Country ROAS, Pacing &amp; Issue Tracker (USD Normalized)</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-ai" id="aiReportBtn" type="button">Generate AI Report</button>
+        <button class="btn btn-primary" id="exportCsvBtn" type="button">Export CSV</button>
+        <button class="btn" id="themeToggle" type="button" title="Toggle Dark/Light">☾</button>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <span class="filter-label">Filters</span>
+      <input class="search-box" id="searchInput" type="text" placeholder="Search campaign name, ID, or notes..." />
+      <select class="filter-select" id="countryFilter">
+        <option value="ALL">All Countries (5)</option>
+        <option value="USA">USA</option>
+        <option value="UK">UK</option>
+        <option value="UAE (Dubai)">UAE (Dubai)</option>
+        <option value="India">India</option>
+        <option value="Australia">Australia</option>
+      </select>
+      <select class="filter-select" id="objectiveFilter">
+        <option value="ALL">All Objectives</option>
+        <option value="Sales">Sales</option>
+        <option value="Leads">Leads</option>
+        <option value="Awareness">Awareness</option>
+        <option value="Traffic">Traffic</option>
+      </select>
+      <select class="filter-select" id="statusFilter">
+        <option value="ALL">All Status</option>
+        <option value="Active - Scaling">Active - Scaling</option>
+        <option value="Active - Good">Active - Good</option>
+        <option value="Active - Monitor">Active - Monitor</option>
+        <option value="Needs Review">Needs Review</option>
+        <option value="Creative Rejected">Creative Rejected</option>
+      </select>
+      <button class="btn" id="resetBtn" type="button">↻ Reset</button>
+    </div>
+
+    <!-- Global Not Found Banner -->
+    <div class="not-found-card" id="globalNotFound">
+      <div>
+        <strong id="globalNotFoundTitle">Campaign ID not found</strong>
+        <div id="globalNotFoundSub" style="font-size:13px;">Please check the input ID and try again.</div>
+      </div>
+      <button class="btn" id="resetFromAlert" type="button">Reset Filters</button>
+    </div>
+
+    <!-- AI Report Section -->
+    <div class="ai-report" id="aiReportPanel">
+      <div class="ai-report-head">
+        <div>
+          <span class="pill-tag">AI Executive Report</span>
+          <h3 style="display:inline; margin-left:6px;">Portfolio &amp; Chart Analysis</h3>
+        </div>
+        <button class="btn" id="closeAiBtn" type="button">Close</button>
+      </div>
+      <div class="ai-report-grid" id="aiReportGrid"></div>
+    </div>
+
+    <!-- 6 KPI Cards -->
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <!-- Campaign ID Spotlight -->
+    <section class="spotlight">
+      <div class="spotlight-head">
+        <div>
+          <span class="pill-tag">Campaign ID Spotlight</span>
+          <h2 style="font-size:20px;">Dedicated Single-Campaign Deep Dive</h2>
+          <p style="font-size:13px; color:var(--muted);">Select a Campaign ID from the dropdown, type an ID (e.g., US-001, IN-001, AE-001), or click any bar/row below.</p>
+          <div class="inline-error" id="spotlightError">Not found — please check the input ID (available: US-001, US-002, US-003, UK-001, UK-002, AE-001, AE-002, IN-001, IN-002, IN-003, AU-001, AU-002).</div>
+        </div>
+        <div class="spotlight-controls">
+          <input class="id-input" id="spotlightInput" list="idDatalist" type="text" placeholder="Type ID (e.g. US-001)" />
+          <datalist id="idDatalist"></datalist>
+          <select class="id-select" id="spotlightSelect"></select>
+        </div>
+      </div>
+
+      <div class="meta-strip" id="spotlightMeta"></div>
+      <div class="mini-grid" id="spotlightMini"></div>
+
+      <div class="spot-charts">
+        <div class="chart-box">
+          <div class="panel-head">
+            <h3>Financial Breakdown: Budget vs. Spent vs. Revenue (USD)</h3>
+            <span class="pill-tag" id="spotBadge">US-001 • USD ($)</span>
+          </div>
+          <div class="chart-canvas-wrap"><canvas id="spotBarChart"></canvas></div>
+        </div>
+        <div class="chart-box">
+          <h3>Budget Pacing &amp; Time Progress</h3>
+          <div class="gauge-canvas-wrap"><canvas id="spotGaugeChart"></canvas>
+          <div class="gauge-center">
+            <div class="gauge-pct" id="gaugePct">70%</div>
+            <div class="gauge-sub">BUDGET SPENT</div>
+          </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="linked-log" id="spotlightLog"></div>
+    </section>
+
+    <!-- Country Charts -->
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Spend vs. Revenue by Country</h3>
+            <p>Aggregated performance in USD across active markets</p>
+          </div>
+        </div>
+        <div class="chart-canvas-wrap-sm"><canvas id="countryBarChart"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Budget Allocation Share</h3>
+            <p>Total allocated budget split (%)</p>
+          </div>
+        </div>
+        <div class="chart-canvas-wrap-sm"><canvas id="budgetDonutChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- ROAS Comparison Horizontal Bar Chart -->
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>ROAS Comparison by Campaign ID</h3>
+          <p>Click any bar to load that campaign in the Spotlight above</p>
+        </div>
+        <div class="legend-inline">
+          <span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#16a34a;"></i> ≥ 3.00x (Scaling)</span>
+          <span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#d97706;"></i> 1.50x – 2.99x (Monitor)</span>
+          <span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#e11d48;"></i> &lt; 1.50x (Action Needed)</span>
+        </div>
+      </div>
+      <div class="chart-canvas-wrap-roas"><canvas id="roasBarChart"></canvas></div>
+    </div>
+
+    <!-- Campaigns & Issues Tabs -->
+    <div class="panel">
+      <div class="tabs">
+        <button class="tab active" data-tab="perfTab" type="button">Campaigns Performance <span class="pill-tag" id="perfCount">12</span></button>
+        <button class="tab" data-tab="logTab" type="button">Issue &amp; Action Log <span class="badge badge-bad" id="logCount">5</span></button>
+      </div>
+
+      <div id="perfTab" class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Country</th><th>Campaign Name</th><th>Objective</th>
+              <th>Daily</th><th>Budget Pacing</th><th>Left</th><th>Orders</th>
+              <th>Revenue</th><th>CPA</th><th>ROAS</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="perfBody"></tbody>
+        </table>
+      </div>
+
+      <div id="logTab" class="table-wrap hidden">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th><th>Country</th><th>Campaign ID</th><th>Issue Type</th>
+              <th>Description</th><th>Priority</th><th>Owner</th><th>Action Taken</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CAMPAIGNS = [
+  {
+    "id": "US-001",
+    "country": "USA",
+    "tier": "Tier-1",
+    "currency": "USD ($)",
+    "name": "US_RunningShoes_Sales_Reel",
+    "objective": "Sales",
+    "daily_budget": 200,
+    "total_budget": 6000,
+    "spent": 4200,
+    "days_elapsed": 21,
+    "total_days": 30,
+    "impressions": 185000,
+    "clicks": 5200,
+    "orders": 140,
+    "revenue": 18900,
+    "status": "Active - Scaling",
+    "notes": "Best performing hook; scale +15%"
+  },
+  {
+    "id": "US-002",
+    "country": "USA",
+    "tier": "Tier-1",
+    "currency": "USD ($)",
+    "name": "US_RunningShoes_Retargeting",
+    "objective": "Sales",
+    "daily_budget": 80,
+    "total_budget": 2400,
+    "spent": 1680,
+    "days_elapsed": 21,
+    "total_days": 30,
+    "impressions": 62000,
+    "clicks": 2100,
+    "orders": 72,
+    "revenue": 8280,
+    "status": "Active - Good",
+    "notes": "Cart abandoners retargeting"
+  },
+  {
+    "id": "US-003",
+    "country": "USA",
+    "tier": "Tier-1",
+    "currency": "USD ($)",
+    "name": "US_BrandAwareness_Static",
+    "objective": "Awareness",
+    "daily_budget": 50,
+    "total_budget": 1500,
+    "spent": 1050,
+    "days_elapsed": 21,
+    "total_days": 30,
+    "impressions": 210000,
+    "clicks": 1800,
+    "orders": 12,
+    "revenue": 1320,
+    "status": "Active - Monitor",
+    "notes": "Top-of-funnel reach campaign"
+  },
+  {
+    "id": "UK-001",
+    "country": "UK",
+    "tier": "Tier-1",
+    "currency": "GBP (\u00a3)",
+    "name": "UK_RunningShoes_Sales_Video",
+    "objective": "Sales",
+    "daily_budget": 120,
+    "total_budget": 3600,
+    "spent": 2160,
+    "days_elapsed": 18,
+    "total_days": 30,
+    "impressions": 98000,
+    "clicks": 2750,
+    "orders": 75,
+    "revenue": 7125,
+    "status": "Active - Good",
+    "notes": "Local GBP pricing live on LP"
+  },
+  {
+    "id": "UK-002",
+    "country": "UK",
+    "tier": "Tier-1",
+    "currency": "GBP (\u00a3)",
+    "name": "UK_WinterCollection_Leads",
+    "objective": "Leads",
+    "daily_budget": 60,
+    "total_budget": 1800,
+    "spent": 1080,
+    "days_elapsed": 18,
+    "total_days": 30,
+    "impressions": 54000,
+    "clicks": 1400,
+    "orders": 48,
+    "revenue": 2880,
+    "status": "Active - Good",
+    "notes": "Lead form working smoothly"
+  },
+  {
+    "id": "AE-001",
+    "country": "UAE (Dubai)",
+    "tier": "Tier-2",
+    "currency": "AED",
+    "name": "UAE_SportsShoes_Sales_Eng",
+    "objective": "Sales",
+    "daily_budget": 110,
+    "total_budget": 3300,
+    "spent": 2750,
+    "days_elapsed": 25,
+    "total_days": 30,
+    "impressions": 112000,
+    "clicks": 1950,
+    "orders": 32,
+    "revenue": 3840,
+    "status": "Needs Review",
+    "notes": "High CPA; narrow age 25-40"
+  },
+  {
+    "id": "AE-002",
+    "country": "UAE (Dubai)",
+    "tier": "Tier-2",
+    "currency": "AED",
+    "name": "UAE_SportsShoes_Arabic_Ad",
+    "objective": "Sales",
+    "daily_budget": 70,
+    "total_budget": 2100,
+    "spent": 1750,
+    "days_elapsed": 25,
+    "total_days": 30,
+    "impressions": 88000,
+    "clicks": 1600,
+    "orders": 28,
+    "revenue": 3080,
+    "status": "Active - Monitor",
+    "notes": "Testing Arabic copy vs English"
+  },
+  {
+    "id": "IN-001",
+    "country": "India",
+    "tier": "Tier-3",
+    "currency": "INR (\u20b9)",
+    "name": "IN_RunningShoes_Sales_COD",
+    "objective": "Sales",
+    "daily_budget": 60,
+    "total_budget": 1800,
+    "spent": 1140,
+    "days_elapsed": 19,
+    "total_days": 30,
+    "impressions": 320000,
+    "clicks": 9800,
+    "orders": 240,
+    "revenue": 5880,
+    "status": "Active - Scaling",
+    "notes": "COD option driving high ROAS"
+  },
+  {
+    "id": "IN-002",
+    "country": "India",
+    "tier": "Tier-3",
+    "currency": "INR (\u20b9)",
+    "name": "IN_GymWear_Retargeting_Reel",
+    "objective": "Sales",
+    "daily_budget": 40,
+    "total_budget": 1200,
+    "spent": 760,
+    "days_elapsed": 19,
+    "total_days": 30,
+    "impressions": 145000,
+    "clicks": 4200,
+    "orders": 110,
+    "revenue": 3630,
+    "status": "Active - Scaling",
+    "notes": "High CTR on Reels placement"
+  },
+  {
+    "id": "IN-003",
+    "country": "India",
+    "tier": "Tier-3",
+    "currency": "INR (\u20b9)",
+    "name": "IN_FestiveSale_Broad",
+    "objective": "Traffic",
+    "daily_budget": 30,
+    "total_budget": 900,
+    "spent": 570,
+    "days_elapsed": 19,
+    "total_days": 30,
+    "impressions": 190000,
+    "clicks": 5100,
+    "orders": 35,
+    "revenue": 1050,
+    "status": "Active - Good",
+    "notes": "Low CPC traffic builder"
+  },
+  {
+    "id": "AU-001",
+    "country": "Australia",
+    "tier": "Tier-1",
+    "currency": "AUD ($)",
+    "name": "AU_RunningShoes_Sales_V1",
+    "objective": "Sales",
+    "daily_budget": 80,
+    "total_budget": 2400,
+    "spent": 1200,
+    "days_elapsed": 15,
+    "total_days": 30,
+    "impressions": 41000,
+    "clicks": 620,
+    "orders": 10,
+    "revenue": 950,
+    "status": "Creative Rejected",
+    "notes": "Text overlay issue; backup live"
+  },
+  {
+    "id": "AU-002",
+    "country": "Australia",
+    "tier": "Tier-1",
+    "currency": "AUD ($)",
+    "name": "AU_RunningShoes_Carousel",
+    "objective": "Sales",
+    "daily_budget": 50,
+    "total_budget": 1500,
+    "spent": 750,
+    "days_elapsed": 15,
+    "total_days": 30,
+    "impressions": 29000,
+    "clicks": 780,
+    "orders": 16,
+    "revenue": 1760,
+    "status": "Active - Monitor",
+    "notes": "Better CTR than static V1"
+  }
+];
+    const ISSUES = [
+  {
+    "date": "2026-12-18",
+    "country": "Australia",
+    "campaign_id": "AU-001",
+    "type": "Creative Rejection",
+    "description": "Video rejected due to >20% text overlay policy",
+    "priority": "High",
+    "owner": "Graphic Designer",
+    "action": "Backup static ad launched; new video requested",
+    "status": "In Progress"
+  },
+  {
+    "date": "2026-12-19",
+    "country": "UAE (Dubai)",
+    "campaign_id": "AE-001",
+    "type": "High CPA Alert",
+    "description": "CPA spiked to $85.94 (above $55 target limit)",
+    "priority": "High",
+    "owner": "Ops Manager",
+    "action": "Narrowed age group to 25-40 & paused weak placement",
+    "status": "Monitoring"
+  },
+  {
+    "date": "2026-12-20",
+    "country": "USA",
+    "campaign_id": "US-001",
+    "type": "Budget Pacing",
+    "description": "Spending fast with 4.5x ROAS; high demand",
+    "priority": "Medium",
+    "owner": "Performance Lead",
+    "action": "Increased daily budget by 15% safely",
+    "status": "Resolved"
+  },
+  {
+    "date": "2026-12-21",
+    "country": "UK",
+    "campaign_id": "UK-001",
+    "type": "Landing Page Check",
+    "description": "Verified GBP (\u00a3) currency & Apple Pay checkout",
+    "priority": "Low",
+    "owner": "Web Dev Team",
+    "action": "Checkout tested on mobile; loading under 2.2s",
+    "status": "Resolved"
+  },
+  {
+    "date": "2026-12-22",
+    "country": "India",
+    "campaign_id": "IN-001",
+    "type": "Scaling Check",
+    "description": "COD orders strong; checking RTO rate with logistics",
+    "priority": "Medium",
+    "owner": "Logistics Team",
+    "action": "Daily RTO report synced with ops sheet",
+    "status": "In Progress"
+  }
+];
+
+    const fmtUSD = (n) => "$" + Math.round(n).toLocaleString("en-US");
+    const fmtNum = (n) => Math.round(n).toLocaleString("en-US");
+
+    let activeSpotlightId = "US-001";
+    let spotBarChart, spotGaugeChart, countryBarChart, budgetDonutChart, roasBarChart;
+
+    // Populate spotlight dropdown & datalist
+    const spotSelect = document.getElementById("spotlightSelect");
+    const idDatalist = document.getElementById("idDatalist");
+    CAMPAIGNS.forEach(c => {
+      const roas = (c.revenue / c.spent).toFixed(2);
+      const opt = document.createElement("option");
+      opt.value = c.id;
+      opt.textContent = `${c.id} — ${c.country} (${roas}x)`;
+      spotSelect.appendChild(opt);
+
+      const dl = document.createElement("option");
+      dl.value = c.id;
+      idDatalist.appendChild(dl);
+    });
+
+    function statusBadge(st) {
+      if (st.includes("Scaling") || st.includes("Good") || st === "Resolved") return `<span class="badge badge-good">${st}</span>`;
+      if (st.includes("Monitor") || st === "Monitoring" || st === "In Progress") return `<span class="badge badge-warn">${st}</span>`;
+      return `<span class="badge badge-bad">${st}</span>`;
+    }
+
+    function roasColor(r) {
+      if (r >= 3) return "#16a34a";
+      if (r >= 1.5) return "#d97706";
+      return "#e11d48";
+    }
+
+    function getFilteredCampaigns() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const ct = document.getElementById("countryFilter").value;
+      const obj = document.getElementById("objectiveFilter").value;
+      const st = document.getElementById("statusFilter").value;
+
+      return CAMPAIGNS.filter(c =>
+        (!q || c.id.toLowerCase().includes(q) || c.name.toLowerCase().includes(q) || c.notes.toLowerCase().includes(q)) &&
+        (ct === "ALL" || c.country === ct) &&
+        (obj === "ALL" || c.objective === obj) &&
+        (st === "ALL" || c.status === st)
+      );
+    }
+
+    function renderAll() {
+      const q = document.getElementById("searchInput").value.trim();
+      const filtered = getFilteredCampaigns();
+      const nfBanner = document.getElementById("globalNotFound");
+
+      if (filtered.length === 0) {
+        nfBanner.classList.add("show");
+        document.getElementById("globalNotFoundTitle").textContent = q ? `"${q}" not found — please check the input ID` : "No campaigns match selected filters";
+        document.getElementById("globalNotFoundSub").textContent = "Try US-001, IN-001, AE-001, UK-001, AU-001 or click Reset Filters.";
+        return;
+      }
+      nfBanner.classList.remove("show");
+
+      // KPIs
+      const budget = filtered.reduce((a, b) => a + b.total_budget, 0);
+      const spent = filtered.reduce((a, b) => a + b.spent, 0);
+      const rev = filtered.reduce((a, b) => a + b.revenue, 0);
+      const orders = filtered.reduce((a, b) => a + b.orders, 0);
+      const roas = spent ? rev / spent : 0;
+      const cpa = orders ? spent / orders : 0;
+      const pacing = budget ? (spent / budget) * 100 : 0;
+
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi-card"><div class="kpi-top">Total Budget <span>💼</span></div><div class="kpi-val">${fmtUSD(budget)}</div><div class="kpi-sub">${filtered.length} active campaigns</div></div>
+        <div class="kpi-card"><div class="kpi-top">Total Spent <span>💳</span></div><div class="kpi-val">${fmtUSD(spent)}</div><div class="progress"><div style="width:${Math.min(100, pacing)}%"></div></div><div class="kpi-sub">${pacing.toFixed(1)}% paced</div></div>
+        <div class="kpi-card"><div class="kpi-top">Total Revenue <span>📈</span></div><div class="kpi-val">${fmtUSD(rev)}</div><div class="kpi-sub" style="color:#16a34a;">Net gain: ${fmtUSD(rev - spent)}</div></div>
+        <div class="kpi-card"><div class="kpi-top">Blended ROAS <span>⚡</span></div><div class="kpi-val" style="color:${roasColor(roas)}">${roas.toFixed(2)}x</div><div class="kpi-sub">Target benchmark: 3.00x</div></div>
+        <div class="kpi-card"><div class="kpi-top">Orders / Leads <span>🛍️</span></div><div class="kpi-val">${fmtNum(orders)}</div><div class="kpi-sub">Verified conversions</div></div>
+        <div class="kpi-card"><div class="kpi-top">Average CPA <span>🎯</span></div><div class="kpi-val">$${cpa.toFixed(2)}</div><div class="kpi-sub">Cost per acquisition</div></div>
+      `;
+
+      // Ensure spotlight is in filtered list
+      if (!filtered.some(c => c.id === activeSpotlightId)) {
+        activeSpotlightId = filtered[0].id;
+      }
+      renderSpotlight(CAMPAIGNS.find(c => c.id === activeSpotlightId));
+      renderCountryCharts(filtered);
+      renderRoasChart(filtered);
+      renderTables(filtered);
+    }
+
+    function renderSpotlight(c) {
+      spotSelect.value = c.id;
+      document.getElementById("spotlightInput").value = c.id;
+      document.getElementById("spotBadge").textContent = `${c.id} • ${c.currency}`;
+
+      const leftDays = Math.max(0, c.total_days - c.days_elapsed);
+      const pacing = (c.spent / c.total_budget) * 100;
+      const roas = c.revenue / c.spent;
+      const cpa = c.spent / c.orders;
+      const ctr = (c.clicks / c.impressions) * 100;
+
+      document.getElementById("spotlightMeta").innerHTML = `
+        <div>
+          <strong style="font-size:17px; margin-right:8px;">${c.id} ${c.name}</strong>
+          ${statusBadge(c.status)}
+          <div style="font-size:12px; color:var(--muted); margin-top:4px;">
+            <strong>Country:</strong> ${c.country} (${c.tier}) &nbsp; <strong>Objective:</strong> ${c.objective} &nbsp; <strong>Currency:</strong> ${c.currency} &nbsp; <strong>Days Remaining:</strong> ${leftDays} of ${c.total_days} days
+          </div>
+        </div>
+        <div style="text-align:right; font-size:12px;">
+          <div style="font-size:10px; font-weight:700; color:var(--primary); text-transform:uppercase;">Operations Note</div>
+          <div>${c.notes}</div>
+        </div>
+      `;
+
+      document.getElementById("spotlightMini").innerHTML = `
+        <div class="mini-card"><div class="lbl">Spend / Budget</div><div class="num">${fmtUSD(c.spent)} <span style="font-size:13px;color:var(--muted);font-weight:500;">/ ${fmtUSD(c.total_budget)}</span></div><div class="hint" style="color:var(--primary);">${pacing.toFixed(1)}% Budget Paced</div></div>
+        <div class="mini-card"><div class="lbl">Revenue &amp; ROAS</div><div class="num">${fmtUSD(c.revenue)}</div><div class="hint">ROAS: <strong style="color:${roasColor(roas)}">${roas.toFixed(2)}x</strong></div></div>
+        <div class="mini-card"><div class="lbl">Orders / CPA</div><div class="num">${fmtNum(c.orders)} <span style="font-size:13px;color:var(--muted);font-weight:500;">orders</span></div><div class="hint">CPA: $${cpa.toFixed(2)}</div></div>
+        <div class="mini-card"><div class="lbl">Clicks &amp; CTR</div><div class="num">${fmtNum(c.clicks)} <span style="font-size:13px;color:var(--muted);font-weight:500;">clicks</span></div><div class="hint" style="color:#16a34a;">CTR: ${ctr.toFixed(2)}% (${fmtNum(c.impressions)} impr.)</div></div>
+      `;
+
+      if (spotBarChart) spotBarChart.destroy();
+      spotBarChart = new Chart(document.getElementById("spotBarChart"), {
+        type: "bar",
+        data: {
+          labels: ["Total Budget", "Amount Spent", "Revenue Generated"],
+          datasets: [{ data: [c.total_budget, c.spent, c.revenue], backgroundColor: ["#4f46e5", "#64748b", "#16a34a"], borderRadius: 8 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+
+      document.getElementById("gaugePct").textContent = `${Math.round(pacing)}%`;
+      if (spotGaugeChart) spotGaugeChart.destroy();
+      spotGaugeChart = new Chart(document.getElementById("spotGaugeChart"), {
+        type: "doughnut",
+        data: {
+          labels: ["Spent", "Remaining"],
+          datasets: [{ data: [c.spent, Math.max(0, c.total_budget - c.spent)], backgroundColor: ["#4f46e5", "#e5e7eb"], borderWidth: 0 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: "76%", plugins: { legend: { display: false } } }
+      });
+
+      const log = ISSUES.find(i => i.campaign_id === c.id);
+      document.getElementById("spotlightLog").innerHTML = log
+        ? `⚠ <strong>Linked Log (${log.date}): ${log.type}</strong> <span class="badge badge-warn">${log.priority}</span> ${statusBadge(log.status)} — ${log.description} — <strong>Action:</strong> ${log.action} (Owner: ${log.owner})`
+        : `✓ No open escalation logs linked to ${c.id}.`;
+    }
+
+    function renderCountryCharts(filtered) {
+      const countries = ["USA", "UK", "UAE (Dubai)", "India", "Australia"];
+      const spend = countries.map(ct => filtered.filter(c => c.country === ct).reduce((a, b) => a + b.spent, 0));
+      const rev = countries.map(ct => filtered.filter(c => c.country === ct).reduce((a, b) => a + b.revenue, 0));
+      const bud = countries.map(ct => filtered.filter(c => c.country === ct).reduce((a, b) => a + b.total_budget, 0));
+
+      if (countryBarChart) countryBarChart.destroy();
+      countryBarChart = new Chart(document.getElementById("countryBarChart"), {
+        type: "bar",
+        data: {
+          labels: countries,
+          datasets: [
+            { label: "Spend (USD)", data: spend, backgroundColor: "#64748b", borderRadius: 6 },
+            { label: "Revenue (USD)", data: rev, backgroundColor: "#16a34a", borderRadius: 6 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "top" } } }
+      });
+
+      if (budgetDonutChart) budgetDonutChart.destroy();
+      budgetDonutChart = new Chart(document.getElementById("budgetDonutChart"), {
+        type: "doughnut",
+        data: {
+          labels: countries,
+          datasets: [{ data: bud, backgroundColor: ["#4f46e5", "#16a34a", "#d97706", "#111827", "#e11d48"] }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: "64%", plugins: { legend: { position: "bottom" } } }
+      });
+    }
+
+    function renderRoasChart(filtered) {
+      const sorted = [...filtered].sort((a, b) => (b.revenue / b.spent) - (a.revenue / a.spent));
+      if (roasBarChart) roasBarChart.destroy();
+      roasBarChart = new Chart(document.getElementById("roasBarChart"), {
+        type: "bar",
+        data: {
+          labels: sorted.map(c => c.id),
+          datasets: [{
+            label: "ROAS (x)",
+            data: sorted.map(c => +(c.revenue / c.spent).toFixed(2)),
+            backgroundColor: sorted.map(c => roasColor(c.revenue / c.spent)),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          indexAxis: "y",
+          plugins: { legend: { display: false } },
+          onClick: (_, elements) => {
+            if (elements.length) {
+              activeSpotlightId = sorted[elements[0].index].id;
+              renderSpotlight(CAMPAIGNS.find(c => c.id === activeSpotlightId));
+            }
+          }
+        }
+      });
+    }
+
+    function renderTables(filtered) {
+      document.getElementById("perfCount").textContent = filtered.length;
+      const sorted = [...filtered].sort((a, b) => (b.revenue / b.spent) - (a.revenue / a.spent));
+      document.getElementById("perfBody").innerHTML = sorted.map(c => {
+        const pacing = (c.spent / c.total_budget) * 100;
+        const roas = c.revenue / c.spent;
+        const cpa = c.spent / c.orders;
+        return `
+          <tr onclick="activeSpotlightId='${c.id}'; renderSpotlight(CAMPAIGNS.find(x=>x.id==='${c.id}'));">
+            <td><strong style="color:var(--primary);">${c.id}</strong></td>
+            <td>${c.country}</td>
+            <td><strong>${c.name}</strong></td>
+            <td>${c.objective}</td>
+            <td>${fmtUSD(c.daily_budget)}</td>
+            <td><div><strong>${fmtUSD(c.spent)}</strong> <span style="color:var(--muted);font-size:11px;">${pacing.toFixed(0)}%</span></div><div class="pacing-bar"><div style="width:${Math.min(100,pacing)}%"></div></div></td>
+            <td>${c.total_days - c.days_elapsed}d</td>
+            <td>${fmtNum(c.orders)}</td>
+            <td><strong>${fmtUSD(c.revenue)}</strong></td>
+            <td>$${cpa.toFixed(2)}</td>
+            <td><strong style="color:${roasColor(roas)}">${roas.toFixed(2)}x</strong></td>
+            <td>${statusBadge(c.status)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("logCount").textContent = ISSUES.length;
+      document.getElementById("logBody").innerHTML = ISSUES.map(i => `
+        <tr>
+          <td>${i.date}</td><td>${i.country}</td><td><strong>${i.campaign_id}</strong></td>
+          <td>${i.type}</td><td>${i.description}</td><td>${i.priority}</td>
+          <td>${i.owner}</td><td>${i.action}</td><td>${statusBadge(i.status)}</td>
+        </tr>
+      `).join("");
+    }
+
+    // Spotlight ID typing with Not Found handling
+    document.getElementById("spotlightInput").addEventListener("input", (e) => {
+      const val = e.target.value.trim().toUpperCase();
+      const err = document.getElementById("spotlightError");
+      if (!val) { err.classList.remove("show"); return; }
+      const match = CAMPAIGNS.find(c => c.id.toUpperCase() === val);
+      if (match) {
+        err.classList.remove("show");
+        activeSpotlightId = match.id;
+        renderSpotlight(match);
+      } else {
+        err.textContent = `Campaign ID "${val}" not found — please check the input ID.`;
+        err.classList.add("show");
+      }
+    });
+
+    spotSelect.addEventListener("change", (e) => {
+      document.getElementById("spotlightError").classList.remove("show");
+      activeSpotlightId = e.target.value;
+      renderSpotlight(CAMPAIGNS.find(c => c.id === activeSpotlightId));
+    });
+
+    // AI Report Generator
+    document.getElementById("aiReportBtn").addEventListener("click", () => {
+      const filtered = getFilteredCampaigns();
+      if (!filtered.length) return;
+      const metrics = filtered.map(c => ({ ...c, roas: c.revenue / c.spent, net: c.revenue - c.spent }));
+      const best = [...metrics].sort((a, b) => b.roas - a.roas)[0];
+      const worst = [...metrics].sort((a, b) => a.roas - b.roas)[0];
+      const topProfit = [...metrics].sort((a, b) => b.net - a.net)[0];
+      const risks = metrics.filter(c => c.roas < 1.5 || c.status === "Creative Rejected" || c.status === "Needs Review");
+
+      document.getElementById("aiReportGrid").innerHTML = `
+        <div class="ai-box"><h4>Highest ROAS</h4><p><strong>${best.id}</strong> (${best.country}) is leading at <strong>${best.roas.toFixed(2)}x</strong>. Scale daily budget gradually by 10–15%.</p></div>
+        <div class="ai-box"><h4>Highest Net Profit</h4><p><strong>${topProfit.id}</strong> delivered <strong>${fmtUSD(topProfit.net)}</strong> net gain on ${fmtUSD(topProfit.spent)} spend.</p></div>
+        <div class="ai-box"><h4>Biggest Loss / Risk</h4><p><strong>${worst.id}</strong> (${worst.country}) is at <strong>${worst.roas.toFixed(2)}x</strong> (${worst.status}). Pause weak ad sets or swap creative.</p></div>
+        <div class="ai-box"><h4>Action Summary</h4><p>${risks.length ? `${risks.length} campaign(s) need action: ${risks.map(r=>r.id).join(", ")}.` : "All campaigns healthy."}</p></div>
+      `;
+      document.getElementById("aiReportPanel").classList.add("show");
+    });
+    document.getElementById("closeAiBtn").addEventListener("click", () => document.getElementById("aiReportPanel").classList.remove("show"));
+
+    // Filters & Reset
+    ["searchInput", "countryFilter", "objectiveFilter", "statusFilter"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderAll);
+      document.getElementById(id).addEventListener("change", renderAll);
+    });
+    function resetFilters() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("countryFilter").value = "ALL";
+      document.getElementById("objectiveFilter").value = "ALL";
+      document.getElementById("statusFilter").value = "ALL";
+      document.getElementById("spotlightError").classList.remove("show");
+      activeSpotlightId = "US-001";
+      renderAll();
+    }
+    document.getElementById("resetBtn").addEventListener("click", resetFilters);
+    document.getElementById("resetFromAlert").addEventListener("click", resetFilters);
+
+    // Tabs
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("perfTab").classList.toggle("hidden", btn.dataset.tab !== "perfTab");
+        document.getElementById("logTab").classList.toggle("hidden", btn.dataset.tab !== "logTab");
+      });
+    });
+
+    // Dark Mode
+    document.getElementById("themeToggle").addEventListener("click", () => document.body.classList.toggle("dark"));
+
+    // Export CSV
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const filtered = getFilteredCampaigns();
+      const headers = ["ID","Country","Name","Objective","Daily Budget","Total Budget","Spent","Orders","Revenue","ROAS","Status","Notes"];
+      const rows = filtered.map(c => [c.id, c.country, c.name, c.objective, c.daily_budget, c.total_budget, c.spent, c.orders, c.revenue, (c.revenue/c.spent).toFixed(2), c.status, `"${c.notes}"`].join(","));
+      const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "meta_ads_dashboard.csv";
+      a.click();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
